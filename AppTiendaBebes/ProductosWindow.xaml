@@ -1,0 +1,152 @@
+﻿<UserControl x:Class="AppTiendaBebes.ProductosView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="White">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <Grid x:Name="contenedorProductos" Margin="0">
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <Grid x:Name="panelProductos" Grid.Row="0">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="320" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" CornerRadius="12" BorderBrush="#D8E5EC" BorderThickness="1"
+                Background="White" Padding="1" ClipToBounds="True">
+        <DataGrid x:Name="grillaProductos"
+                  AutoGenerateColumns="False"
+                  IsReadOnly="True"
+                  CanUserAddRows="False"
+                  SelectionMode="Single"
+                  SelectionUnit="FullRow"
+                  SelectionChanged="GrillaProductos_SelectionChanged"
+                  Background="White"
+                  BorderThickness="0"
+                  BorderBrush="#D8E5EC"
+                  HeadersVisibility="Column"
+                  GridLinesVisibility="Horizontal"
+                  RowBackground="White"
+                  AlternatingRowBackground="#F7FAFC">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="ID" Binding="{Binding IdProducto}" Width="55" />
+                <DataGridTextColumn Header="Nombre del producto" Binding="{Binding Nombre}" Width="*" />
+                <DataGridTextColumn Header="Categoría" Binding="{Binding Categoria}" Width="120" />
+                <DataGridTextColumn Header="Proveedor" Binding="{Binding Proveedor}" Width="150" />
+                <DataGridTextColumn Header="Precio de compra" Binding="{Binding PrecioCompra, StringFormat={}{0:N2}}" Width="130" />
+                <DataGridTextColumn Header="Precio de venta" Binding="{Binding PrecioVenta, StringFormat={}{0:N2}}" Width="130" />
+                <DataGridTextColumn Header="Descripción" Binding="{Binding Descripcion}" Width="160" />
+                <DataGridTextColumn Header="Industria" Binding="{Binding Industria}" Width="160" />
+                <DataGridTextColumn Header="Stock" Binding="{Binding Stock}" Width="70" />
+                <DataGridTextColumn Header="Unidades por paquete" Binding="{Binding UnidadesPorPaquete}" Width="135" />
+                <DataGridTextColumn Header="Estado" Binding="{Binding EstadoProducto}" Width="90" />
+            </DataGrid.Columns>
+        </DataGrid>
+        </Border>
+
+        <Border Grid.Row="1"
+                Background="White"
+                CornerRadius="12"
+                Padding="18"
+                Margin="0,10,0,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,12,10">
+                    <TextBlock Text="Nombre del producto" Foreground="#52758A" Margin="0,0,0,4" />
+                    <TextBox x:Name="txtNombre" Height="32" Padding="7,4" />
+                </StackPanel>
+                <StackPanel Grid.Row="0" Grid.Column="1" Margin="12,0,0,10">
+                    <TextBlock Text="Categoría" Foreground="#52758A" Margin="0,0,0,4" />
+                    <DockPanel LastChildFill="True">
+                        <Button DockPanel.Dock="Right" Content="+" Click="BtnNuevaCategoria_Click"
+                                Width="34" Height="34" MinWidth="0" Margin="8,0,0,0" Background="#DDF0F9"
+                                Foreground="#185C83" FontSize="15" Padding="0" ToolTip="Agregar nueva categoría"/>
+                        <ComboBox x:Name="cmbCategoria" Height="34" Padding="7,4"
+                                  SelectedValuePath="IdCategoria">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate>
+                                <TextBlock Text="{Binding Nombre}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </DockPanel>
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,12,14">
+                    <TextBlock Text="Precio de compra" Foreground="#52758A" Margin="0,0,0,4" />
+                    <TextBox x:Name="txtPrecioCompra" Height="32" Padding="7,4" />
+                </StackPanel>
+                <StackPanel Grid.Row="1" Grid.Column="1" Margin="12,0,0,14">
+                    <TextBlock Text="Precio de venta" Foreground="#52758A" Margin="0,0,0,4" />
+                    <TextBox x:Name="txtPrecioVenta" Height="32" Padding="7,4" />
+                </StackPanel>
+                <StackPanel Grid.Row="2" Grid.Column="0" Margin="0,0,12,14">
+                    <TextBlock Text="Descripción" Foreground="#52758A" Margin="0,0,0,4" />
+                    <TextBox x:Name="txtDescripcion" Height="32" Padding="7,4" />
+                </StackPanel>
+                <StackPanel Grid.Row="2" Grid.Column="1" Margin="12,0,0,14">
+                    <TextBlock Text="Industria (procedencia)" Foreground="#52758A" Margin="0,0,0,4" />
+                    <TextBox x:Name="txtIndustria" Height="32" Padding="7,4" />
+                </StackPanel>
+                <StackPanel Grid.Row="3" Grid.Column="0" Margin="0,0,12,14">
+                    <TextBlock Text="Cantidad de paquetes en stock" Foreground="#52758A" Margin="0,0,0,4" />
+                    <TextBox x:Name="txtStock" Height="32" Padding="7,4" />
+                </StackPanel>
+                <StackPanel Grid.Row="3" Grid.Column="1" Margin="12,0,0,14">
+                    <TextBlock Text="Unidades dentro de cada paquete" Foreground="#52758A" Margin="0,0,0,4" />
+                    <TextBox x:Name="txtUnidadesPorPaquete" Height="32" Padding="7,4" Text="1" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="4" Grid.ColumnSpan="2" Margin="0,0,0,10">
+                    <TextBlock Text="Proveedor (opcional)" Foreground="#52758A" Margin="0,0,0,4" />
+                    <ComboBox x:Name="cmbProveedorProducto" Height="34" Padding="7,4" DisplayMemberPath="Nombre" SelectedValuePath="IdProveedor" ToolTip="Selecciona quién suministra este producto; puedes dejar Sin proveedor."/>
+                </StackPanel>
+                <StackPanel Grid.Row="5" Grid.ColumnSpan="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,6">
+                    <TextBlock Text="Imágenes del producto" Foreground="#52758A" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                    <Button Content="Agregar imágenes" Click="BtnSeleccionarImagenes_Click" Height="32" MinWidth="125" Background="#456072" Foreground="White"/>
+                    <TextBlock x:Name="txtEstadoImagenes" Text="Sin imágenes seleccionadas" Foreground="#81909B" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                </StackPanel>
+                <ListBox x:Name="lstImagenesProducto" Grid.Row="6" Grid.ColumnSpan="2" Height="58" Margin="0,0,0,10"
+                         Background="#F7FAFC" BorderBrush="#D8E5EC"/>
+
+                <StackPanel Grid.Row="7" Grid.ColumnSpan="2"
+                            Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Imprimir reporte" Click="BtnImprimirReporte_Click"
+                            MinWidth="125" Height="36" Margin="0,0,8,0" Background="#456072" Foreground="White" />
+                    <Button Content="Limpiar"
+                            Click="BtnLimpiar_Click"
+                            MinWidth="90" Height="36" Margin="0,0,8,0"
+                            Background="#E4EDF2" Foreground="#354B5A" />
+                    <Button x:Name="btnEliminar" Content="Eliminar"
+                            Click="BtnEliminar_Click"
+                            MinWidth="95" Height="36" Margin="0,0,8,0"
+                            Background="#A9343F" Foreground="White" />
+                    <Button x:Name="btnAgregar" Content="Agregar"
+                            Click="BtnMeter_Click"
+                            MinWidth="95" Height="36" Margin="0,0,8,0"
+                            Background="#86CFF0" Foreground="#203746" />
+                    <Button x:Name="btnGuardar" Content="Guardar cambios"
+                            Click="BtnGuardar_Click"
+                            MinWidth="125" Height="36"
+                            Background="#267BAA" Foreground="White" />
+                </StackPanel>
+            </Grid>
+        </Border>
+      </Grid>
+    </Grid>
+    </ScrollViewer>
+</UserControl>

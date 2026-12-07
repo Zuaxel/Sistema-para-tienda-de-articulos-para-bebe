@@ -1,0 +1,39 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>logo_tienda.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Remove="download.jpg" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Modelos\" />
+    <Folder Include="Vistas\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="download.jpg" />
+    <Resource Include="logo_tienda.ico" />
+    <Resource Include="logo_tienda.svg" />
+    <Resource Include="logo_tienda_preview.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Data\TiendaBebes.db" Condition="Exists('Data\TiendaBebes.db')">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+    </Content>
+  </ItemGroup>
+
+</Project>
