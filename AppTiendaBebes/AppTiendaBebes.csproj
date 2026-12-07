@@ -14,7 +14,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.1" />
   </ItemGroup>
 
   <ItemGroup>
@@ -27,13 +27,6 @@
     <Resource Include="logo_tienda.ico" />
     <Resource Include="logo_tienda.svg" />
     <Resource Include="logo_tienda_preview.png" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Content Include="Data\TiendaBebes.db" Condition="Exists('Data\TiendaBebes.db')">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-    </Content>
   </ItemGroup>
 
 </Project>

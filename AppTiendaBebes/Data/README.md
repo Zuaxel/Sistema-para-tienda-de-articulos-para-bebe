@@ -1,1 +1,1 @@
-La base TiendaBebes.db se excluye del repositorio porque contiene usuarios y datos de demostración. Copia aquí una base autorizada para ejecutar localmente la aplicación.
+Esta carpeta no se usa en la versión fuente conectada a SQL Server. El archivo SQLite TiendaBebes.db se mantiene fuera del repositorio y solo pertenece a la distribución portable separada. La app fuente se conecta a la base TiendaBebes de SQL Server LocalDB.

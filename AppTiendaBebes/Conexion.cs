@@ -1,53 +1,64 @@
-﻿using Microsoft.Data.Sqlite;
-using System.IO;
+using Microsoft.Data.SqlClient;
 
 namespace AppTiendaBebes
 {
+    /// <summary>
+    /// Conexión del proyecto de desarrollo con SQL Server LocalDB.
+    /// La app portable con SQLite se distribuye en sus carpetas separadas.
+    /// </summary>
     public static class Conexion
     {
         private static readonly object bloqueoMigracion = new();
         private static bool migracionProveedorProductoLista;
+
+        private static readonly string cadenaConexion = new SqlConnectionStringBuilder
+        {
+            DataSource = @"(localdb)\MSSQLLocalDB",
+            InitialCatalog = "TiendaBebes",
+            IntegratedSecurity = true,
+            TrustServerCertificate = true,
+            MultipleActiveResultSets = true,
+            ConnectTimeout = 30
+        }.ConnectionString;
+
         public static SqlConnection ObtenerConexion()
         {
-            string rutaBase = Path.Combine(AppContext.BaseDirectory, "Data", "TiendaBebes.db");
-            if (!File.Exists(rutaBase))
-                throw new FileNotFoundException(
-                    "No se encontró la base de datos incluida. Mantén la carpeta Data junto a la aplicación.", rutaBase);
+            AsegurarColumnaProveedorProducto();
+            return new SqlConnection(cadenaConexion);
+        }
 
-            var configuracion = new SqliteConnectionStringBuilder
+        private static void AsegurarColumnaProveedorProducto()
+        {
+            if (migracionProveedorProductoLista)
+                return;
+
+            lock (bloqueoMigracion)
             {
-                DataSource = rutaBase,
-                Mode = SqliteOpenMode.ReadWrite,
-                Cache = SqliteCacheMode.Shared,
-                ForeignKeys = true,
-                Pooling = false,
-                DefaultTimeout = 30
-            };
-            if (!migracionProveedorProductoLista)
-            {
-                lock (bloqueoMigracion)
-                {
-                    if (!migracionProveedorProductoLista)
-                    {
-                        using var migracion = new Microsoft.Data.Sqlite.SqliteConnection(configuracion.ConnectionString);
-                        migracion.Open();
-                        using var columnas = migracion.CreateCommand();
-                        columnas.CommandText = "PRAGMA table_info('Productos');";
-                        bool existe = false;
-                        using (var lector = columnas.ExecuteReader())
-                            while (lector.Read())
-                                if (string.Equals(lector.GetString(1), "IdProveedor", System.StringComparison.OrdinalIgnoreCase)) existe = true;
-                        if (!existe)
-                        {
-                            using var alterar = migracion.CreateCommand();
-                            alterar.CommandText = "ALTER TABLE Productos ADD COLUMN IdProveedor INTEGER NULL REFERENCES Proveedores(IdProveedor);";
-                            alterar.ExecuteNonQuery();
-                        }
-                        migracionProveedorProductoLista = true;
-                    }
-                }
+                if (migracionProveedorProductoLista)
+                    return;
+
+                using SqlConnection conexion = new(cadenaConexion);
+                conexion.Open();
+
+                using SqlCommand comando = new(@"
+                    IF COL_LENGTH(N'dbo.Productos', N'IdProveedor') IS NULL
+                    BEGIN
+                        ALTER TABLE dbo.Productos ADD IdProveedor INT NULL;
+                    END;
+
+                    IF COL_LENGTH(N'dbo.Productos', N'IdProveedor') IS NOT NULL
+                       AND NOT EXISTS (
+                           SELECT 1 FROM sys.foreign_keys
+                           WHERE name = N'FK_Productos_Proveedores_App'
+                             AND parent_object_id = OBJECT_ID(N'dbo.Productos'))
+                    BEGIN
+                        ALTER TABLE dbo.Productos
+                        ADD CONSTRAINT FK_Productos_Proveedores_App
+                        FOREIGN KEY (IdProveedor) REFERENCES dbo.Proveedores(IdProveedor);
+                    END;", conexion);
+                comando.ExecuteNonQuery();
+                migracionProveedorProductoLista = true;
             }
-            return new SqlConnection(configuracion.ConnectionString);
         }
     }
 }

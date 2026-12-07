@@ -1,4 +1,4 @@
-﻿using Microsoft.Data.Sqlite;
+using Microsoft.Data.SqlClient;
 using Microsoft.Win32;
 using System;
 using System.Data;
@@ -85,7 +85,7 @@ namespace AppTiendaBebes
                 {
                     using SqlCommand insert = new(@"INSERT INTO Administradores
                         (Nombre, Usuario, Contrasena, Estado, Rol, NumeroCelular, FechaNacimiento, CarnetIdentidad, Ubicacion, FechaIngreso)
-                        VALUES (@Nombre,@Usuario,@Contrasena,1,@Rol,@Celular,@Nacimiento,@Carnet,@Ubicacion,@Fecha) RETURNING IdAdministrador;", conexion, tx);
+                        OUTPUT INSERTED.IdAdministrador VALUES (@Nombre,@Usuario,@Contrasena,1,@Rol,@Celular,@Nacimiento,@Carnet,@Ubicacion,@Fecha);", conexion, tx);
                     AgregarParametros(insert, fechaNacimiento); objetivo = Convert.ToInt32(insert.ExecuteScalar());
                 }
                 else
@@ -197,8 +197,11 @@ namespace AppTiendaBebes
                 if (referencias > 0)
                 {
                     int idCuentaEliminada;
-                    using (SqlCommand crear = new(@"INSERT OR IGNORE INTO Administradores (Nombre, Usuario, Contrasena, Estado, Rol)
-                        VALUES ('Cuenta eliminada','__CUENTA_ELIMINADA__',@Clave,0,'Sistema');", conexion, transaccion))
+                    using (SqlCommand crear = new(@"IF NOT EXISTS (SELECT 1 FROM Administradores WHERE Usuario='__CUENTA_ELIMINADA__')
+                        BEGIN
+                            INSERT INTO Administradores (Nombre, Usuario, Contrasena, Estado, Rol)
+                            VALUES ('Cuenta eliminada','__CUENTA_ELIMINADA__',@Clave,0,'Empleado');
+                        END;", conexion, transaccion))
                     {
                         crear.Parameters.Add("@Clave", SqlDbType.VarChar, 100).Value = Guid.NewGuid().ToString("N");
                         crear.ExecuteNonQuery();
@@ -246,7 +249,7 @@ namespace AppTiendaBebes
             if (dlg.ShowDialog() != true) return;
             try
             {
-                using SqlConnection c = Conexion.ObtenerConexion(); using SqlDataAdapter da = new(@"SELECT AU.FechaAccion, COALESCE(A.Nombre || ' (' || A.Usuario || ')','Usuario no disponible') AS Responsable, AU.Accion, AU.Detalle
+                using SqlConnection c = Conexion.ObtenerConexion(); using SqlDataAdapter da = new(@"SELECT AU.FechaAccion, COALESCE(NULLIF(CONCAT(A.Nombre, ' (', A.Usuario, ')'), ' ()'),'Usuario no disponible') AS Responsable, AU.Accion, AU.Detalle
                     FROM Auditoria AU LEFT JOIN Administradores A ON A.IdAdministrador=AU.IdAdministrador
                     WHERE AU.TablaAfectada='Administradores' ORDER BY AU.FechaAccion DESC, AU.IdAuditoria DESC;", c);
                 DataTable data = new(); da.Fill(data); StringBuilder csv = new(); csv.AppendLine("Fecha y hora;Responsable;Acción;Detalle");

@@ -1,4 +1,4 @@
-﻿using Microsoft.Data.Sqlite;
+using Microsoft.Data.SqlClient;
 using Microsoft.Win32;
 using System.Text;
 using System;
@@ -82,7 +82,7 @@ namespace AppTiendaBebes
                 try
                 {
                     using SqlConnection conexion = Conexion.ObtenerConexion(); conexion.Open();
-                    using SqlCommand comando = new("INSERT INTO Categorias (Nombre, Descripcion, Estado) VALUES (@Nombre, @Descripcion, 1) RETURNING IdCategoria;", conexion);
+                    using SqlCommand comando = new("INSERT INTO Categorias (Nombre, Descripcion, Estado) OUTPUT INSERTED.IdCategoria VALUES (@Nombre, @Descripcion, 1);", conexion);
                     comando.Parameters.Add("@Nombre", SqlDbType.VarChar, 100).Value = nombre;
                     comando.Parameters.Add("@Descripcion", SqlDbType.VarChar, 250).Value = "Categoría agregada desde Productos";
                     int id = Convert.ToInt32(comando.ExecuteScalar());
@@ -294,8 +294,8 @@ namespace AppTiendaBebes
                 using SqlCommand comando = new SqlCommand(
                     @"INSERT INTO Productos
                           (IdCategoria, IdProveedor, Nombre, Descripcion, PrecioCompra, Precio, Industria, Stock, UnidadesPorPaquete, Estado)
-                      VALUES (@IdCategoria, @IdProveedor, @Nombre, @Descripcion, @PrecioCompra, @PrecioVenta, @Industria, @Stock, @UnidadesPorPaquete, 1)
-                      RETURNING IdProducto;",
+                      OUTPUT INSERTED.IdProducto
+                      VALUES (@IdCategoria, @IdProveedor, @Nombre, @Descripcion, @PrecioCompra, @PrecioVenta, @Industria, @Stock, @UnidadesPorPaquete, 1);",
                     conexion, transaccion
                 );
 
@@ -499,13 +499,13 @@ namespace AppTiendaBebes
                 using SqlConnection conexion = Conexion.ObtenerConexion();
                     using SqlDataAdapter adaptador = new(@"SELECT FechaHora, Responsable, Accion, Detalle FROM (
                     SELECT AU.FechaAccion AS FechaHora,
-                        COALESCE(A.Nombre || ' (' || A.Usuario || ')', 'Usuario no disponible') AS Responsable,
+                        COALESCE(NULLIF(CONCAT(A.Nombre, ' (', A.Usuario, ')'), ' ()'), 'Usuario no disponible') AS Responsable,
                         AU.Accion, AU.Detalle, AU.IdAuditoria AS Orden
                     FROM Auditoria AU LEFT JOIN Administradores A ON A.IdAdministrador=AU.IdAdministrador
                     WHERE AU.TablaAfectada='Productos'
                     UNION ALL
                     SELECT M.FechaMovimiento,
-                        COALESCE(A.Nombre || ' (' || A.Usuario || ')', 'Usuario no disponible'),
+                        COALESCE(NULLIF(CONCAT(A.Nombre, ' (', A.Usuario, ')'), ' ()'), 'Usuario no disponible'),
                         CASE WHEN M.TipoMovimiento='Entrada' THEN 'Ingresó stock' ELSE 'Retiró stock' END,
                         CONCAT('Producto: ', P.Nombre, '; cantidad: ', COALESCE(M.CantidadPaquetes,M.Cantidad), ' paquetes y ',
                             COALESCE(M.CantidadUnidades,0), ' unidades sueltas; total unidades: ',

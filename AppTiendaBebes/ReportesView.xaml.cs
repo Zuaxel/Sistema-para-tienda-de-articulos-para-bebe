@@ -1,4 +1,4 @@
-using Microsoft.Data.Sqlite;
+using Microsoft.Data.SqlClient;
 using Microsoft.Win32;
 using System;
 using System.Data;
@@ -134,7 +134,7 @@ namespace AppTiendaBebes
                                  CASE WHEN M.CantidadPaquetes IS NULL THEN M.Cantidad * P.UnidadesPorPaquete ELSE M.Cantidad END AS TotalUnidades,
                                  P.Stock AS PaquetesActuales, P.UnidadesSueltas AS UnidadesSueltasActuales,
                                  P.Stock * P.UnidadesPorPaquete + P.UnidadesSueltas AS UnidadesTotalesActuales,
-                                 COALESCE(A.Nombre || ' (' || A.Usuario || ')', 'No registrado') AS Responsable,
+                                 COALESCE(NULLIF(CONCAT(A.Nombre, ' (', A.Usuario, ')'), ' ()'), 'No registrado') AS Responsable,
                                  COALESCE(M.Observacion, '') AS Observacion
                           FROM MovimientosInventario M
                           INNER JOIN Productos P ON P.IdProducto = M.IdProducto
@@ -146,7 +146,7 @@ namespace AppTiendaBebes
                                  CP.FechaCompra AS Fecha, COALESCE(PR.Nombre, 'Sin proveedor') AS Proveedor, CP.Estado,
                                  COUNT(DISTINCT D.IdProducto) AS Productos,
                                  COALESCE(SUM(D.Cantidad), 0) AS Unidades, CP.Total,
-                                 COALESCE(A.Nombre || ' (' || A.Usuario || ')', 'No registrado') AS RegistradoPor
+                                 COALESCE(NULLIF(CONCAT(A.Nombre, ' (', A.Usuario, ')'), ' ()'), 'No registrado') AS RegistradoPor
                           FROM ComprasProveedor CP
                           LEFT JOIN Proveedores PR ON PR.IdProveedor = CP.IdProveedor
                           LEFT JOIN DetalleCompraProveedor D ON D.IdCompraProveedor = CP.IdCompraProveedor
@@ -157,13 +157,13 @@ namespace AppTiendaBebes
                     _ =>
                         @"SELECT PE.IdPedido AS IdReferencia, PE.IdPedido AS Venta,
                                  PE.FechaPedido AS Fecha, COALESCE(NULLIF(PE.NombreCliente, ''),
-                                      C.Nombre || ' ' || C.Apellido, 'Cliente de paso') AS Comprador,
+                                      NULLIF(LTRIM(RTRIM(CONCAT(C.Nombre, ' ', C.Apellido))), ''), 'Cliente de paso') AS Comprador,
                                  PE.CarnetCliente AS Carnet,
                                  COUNT(DISTINCT D.IdProducto) AS Productos,
                                  SUM(COALESCE(D.CantidadPaquetes,D.Cantidad)) AS Paquetes,
                                  SUM(CASE WHEN D.CantidadPaquetes IS NULL THEN D.Cantidad * P.UnidadesPorPaquete
                                           ELSE D.CantidadPaquetes * P.UnidadesPorPaquete + COALESCE(D.CantidadUnidades,0) END) AS Unidades,
-                                 PE.Total, COALESCE(A.Nombre || ' (' || A.Usuario || ')', 'No registrado') AS Vendedor,
+                                 PE.Total, COALESCE(NULLIF(CONCAT(A.Nombre, ' (', A.Usuario, ')'), ' ()'), 'No registrado') AS Vendedor,
                                  PE.Estado
                           FROM Pedidos PE
                           INNER JOIN DetallePedido D ON D.IdPedido = PE.IdPedido
@@ -187,7 +187,7 @@ namespace AppTiendaBebes
                 {
                     "Ventas" => CargarDetalle(conexion,
                         @"SELECT PE.IdPedido AS IdReferencia, PE.IdPedido AS Venta,
-                                 COALESCE(NULLIF(PE.NombreCliente, ''), C.Nombre || ' ' || C.Apellido, 'Cliente de paso') AS Comprador,
+                                 COALESCE(NULLIF(PE.NombreCliente, ''), NULLIF(LTRIM(RTRIM(CONCAT(C.Nombre, ' ', C.Apellido))), ''), 'Cliente de paso') AS Comprador,
                                  PE.CarnetCliente AS Carnet, P.Nombre AS Producto,
                                  COALESCE(D.CantidadPaquetes,D.Cantidad) AS Paquetes, COALESCE(D.CantidadUnidades,0) AS UnidadesSueltas,
                                  CASE WHEN D.CantidadPaquetes IS NULL THEN D.Cantidad * P.UnidadesPorPaquete

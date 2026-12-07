@@ -1,4 +1,4 @@
-using Microsoft.Data.Sqlite;
+using Microsoft.Data.SqlClient;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -279,7 +279,7 @@ namespace AppTiendaBebes
 
                     using (SqlCommand crearCompra = new(
                         @"INSERT INTO ComprasProveedor (IdProveedor, IdAdministrador, FechaCompra, Estado, Total)
-                          VALUES (@Proveedor, @Administrador, datetime('now','localtime'), 'Recibida', @Total) RETURNING IdCompraProveedor;", conexion, transaccion))
+                          OUTPUT INSERTED.IdCompraProveedor VALUES (@Proveedor, @Administrador, GETDATE(), 'Recibida', @Total);", conexion, transaccion))
                     {
                         crearCompra.Parameters.Add("@Proveedor", SqlDbType.Int).Value = idProveedorSeleccionado.HasValue ? idProveedorSeleccionado.Value : DBNull.Value;
                         crearCompra.Parameters.Add("@Administrador", SqlDbType.Int).Value = administradorId;

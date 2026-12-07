@@ -1,5 +1,5 @@
-﻿
-using Microsoft.Data.Sqlite;
+
+using Microsoft.Data.SqlClient;
 using System;
 using System.Data;
 using System.Globalization;
@@ -263,8 +263,10 @@ namespace AppTiendaBebes
             string grupo, nombre, valor, precio, orden, limite;
             if (porTiempo)
             {
-                string formato = (cmbPeriodoResumen.SelectedItem as ComboBoxItem)?.Content?.ToString() == "Anual" ? "%Y-%m" : "%Y-%m-%d";
-                grupo = $"strftime('{formato}', PE.FechaPedido)";
+                bool anual = (cmbPeriodoResumen.SelectedItem as ComboBoxItem)?.Content?.ToString() == "Anual";
+                grupo = anual
+                    ? "CONVERT(char(7), PE.FechaPedido, 120)"
+                    : "CONVERT(char(10), PE.FechaPedido, 23)";
                 nombre = grupo;
                 string cantidad = paquetes
                     ? "CASE WHEN D.CantidadPaquetes IS NULL THEN D.Cantidad ELSE D.CantidadPaquetes END"
@@ -284,17 +286,17 @@ namespace AppTiendaBebes
                     valor = paquetes
                         ? "SUM((CASE WHEN D.CantidadPaquetes IS NULL THEN D.Cantidad ELSE D.CantidadPaquetes END) * P.UnidadesPorPaquete * D.PrecioUnitario)"
                         : "SUM((CASE WHEN D.CantidadPaquetes IS NULL THEN 0 ELSE COALESCE(D.CantidadUnidades,0) END) * D.PrecioUnitario)";
-                orden = "Valor DESC, Producto"; limite = participacion ? "" : "LIMIT 8";
+                orden = "Valor DESC, Producto"; limite = participacion ? "" : "TOP (8)";
             }
             using SqlCommand comando = new($@"
-                SELECT {nombre} AS Producto, {valor} AS Valor, {precio} AS Precio
+                SELECT {limite} {nombre} AS Producto, {valor} AS Valor, {precio} AS Precio
                 FROM Pedidos PE
                 INNER JOIN DetallePedido D ON D.IdPedido = PE.IdPedido
                 INNER JOIN Productos P ON P.IdProducto = D.IdProducto
                 WHERE PE.FechaPedido >= @Desde AND PE.FechaPedido < @Hasta
                   AND PE.Estado IN ('Pagado','Enviado','Entregado')
                 GROUP BY {grupo}
-                ORDER BY {orden} {limite};", conexion);
+                ORDER BY {orden};", conexion);
             comando.Parameters.Add("@Desde", SqlDbType.DateTime2).Value = desde;
             comando.Parameters.Add("@Hasta", SqlDbType.DateTime2).Value = hasta;
             using SqlDataAdapter adaptador = new(comando);

@@ -1,4 +1,4 @@
-using Microsoft.Data.Sqlite;
+using Microsoft.Data.SqlClient;
 using Microsoft.Win32;
 using System;
 using System.Data;
@@ -187,7 +187,7 @@ namespace AppTiendaBebes
                     }
 
                     using (SqlCommand create = new(@"INSERT INTO Pedidos (IdCliente, NombreCliente, CarnetCliente, IdAdministrador, FechaPedido, Estado, Total)
-                        VALUES (NULL,@Comprador,@Carnet,@Admin,datetime('now','localtime'),'Pagado',@Total) RETURNING IdPedido;", conexion, tx))
+                        OUTPUT INSERTED.IdPedido VALUES (NULL,@Comprador,@Carnet,@Admin,GETDATE(),'Pagado',@Total);", conexion, tx))
                     {
                         create.Parameters.Add("@Comprador", SqlDbType.VarChar, 100).Value = comprador; create.Parameters.Add("@Carnet", SqlDbType.VarChar, 30).Value = carnet;
                         create.Parameters.Add("@Admin", SqlDbType.Int).Value = administradorId;

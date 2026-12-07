@@ -1,31 +1,36 @@
-# Mi Tienda de Bebés
+# Mi Tienda de Bebés — proyecto fuente
 
-Aplicación de escritorio para registrar productos, inventario, ventas de mostrador, proveedores y reportes.
+Aplicación de escritorio C# y WPF para productos, inventario, ventas, proveedores, empleados y reportes.
 
-## Tecnología
+## Versión de este proyecto
 
-- C# y WPF
-- .NET 10 para Windows
-- SQLite mediante `Microsoft.Data.Sqlite`
+El código fuente de este repositorio usa SQL Server LocalDB mediante `Microsoft.Data.SqlClient`. La conexión está en `AppTiendaBebes/Conexion.cs` y apunta a `(localdb)\MSSQLLocalDB`, base `TiendaBebes`, con autenticación integrada de Windows. No hace falta dejar SQL Server Management Studio abierto; sí debe estar instalado el motor SQL Server LocalDB y la base creada.
+
+La carpeta de distribución portable se mantiene aparte y usa SQLite. No mezcles su archivo `TiendaBebes.db` con esta versión fuente.
+
+## Preparar la base de datos
+
+1. Instala SQL Server Express LocalDB si esta computadora todavía no lo tiene.
+2. Abre SQL Server Management Studio y conéctate a `(localdb)\MSSQLLocalDB` usando autenticación de Windows.
+3. Ejecuta una sola vez `Base de datos/Sistema completo TiendaBebes.sql` para crear el esquema en una instalación nueva. El script no incluye una cuenta ni contraseña predeterminadas.
+4. La aplicación añade la columna opcional `Productos.IdProveedor` al iniciar si falta.
+
+Para crear el primer jefe, después de ejecutar el script usa un usuario y contraseña propios en una consulta local como esta:
+
+```sql
+INSERT INTO dbo.Administradores (Nombre, Usuario, Contrasena, Estado, Rol)
+VALUES (N'Jefe inicial', N'TU_USUARIO', N'TU_CONTRASEÑA', 1, 'Jefe');
+```
+
+La conexión necesita una base llamada `TiendaBebes`. Si usas otro nombre de instancia o catálogo, cambia `Conexion.cs`.
 
 ## Abrir el proyecto
 
 1. Instala Visual Studio con la carga de trabajo **Desarrollo de escritorio de .NET** y el SDK de .NET 10 para Windows.
-2. Abre `AppTiendaBebes.slnx`.
-3. Restaura los paquetes NuGet y ejecuta el proyecto `AppTiendaBebes`.
+2. Abre `AppTiendaBebes.slnx`, restaura los paquetes NuGet y ejecuta `AppTiendaBebes`.
 
-También puedes iniciar desde terminal con:
+También puedes compilar desde la carpeta `AppTiendaBebes` con `dotnet build AppTiendaBebes.csproj`.
 
-```powershell
-dotnet run --project AppTiendaBebes\AppTiendaBebes.csproj
-```
+## Datos y seguridad
 
-## Base de datos de demostración
-
-La aplicación espera el archivo `Data\TiendaBebes.db` junto al proyecto publicado. El archivo local contiene cuentas y registros de demostración, por eso no se versiona en Git. Para ejecutar el sistema, copia una base de demostración autorizada a `AppTiendaBebes\Data\TiendaBebes.db`.
-
-No subas bases con credenciales o información personal a GitHub. En esta versión, las contraseñas se almacenan sin hash; úsala solo con cuentas y datos ficticios hasta corregir ese punto.
-
-## Publicación portable
-
-El proyecto incluye configuración para WPF en Windows y el archivo SQLite debe acompañar al ejecutable dentro de `Data`. La publicación portable y sus binarios se mantienen fuera del repositorio; se generan desde el proyecto cuando se necesiten.
+Las bases de datos locales (`.db`, `.mdf`, `.ldf`) y las credenciales no se suben al repositorio. Esta versión guarda las contraseñas sin hash y se debe usar solo con cuentas y datos ficticios hasta corregir ese punto.
