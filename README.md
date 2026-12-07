@@ -1,5 +1,4 @@
 # Sistema de gestión para una tienda de artículos para bebé
-<img width="1985" height="146" alt="image" src="https://github.com/user-attachments/assets/8271f085-47cd-4a5d-83de-326025b7e8ec" />
 
 
 Aplicación de escritorio para registrar productos, inventario, ventas de mostrador, proveedores y reportes.
